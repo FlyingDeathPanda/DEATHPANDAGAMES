@@ -1,0 +1,2020 @@
+<!DOCTYPE html>   
+<html lang="en">   
+<head>   
+<meta charset="UTF-8">   
+<meta name="viewport" content="width=device-width, initial-scale=1.0">   
+<title>Dont Get Hit By the Balls 2 - Synth Master</title>   
+<style>   
+body {   
+margin: 0;   
+padding: 0;   
+background: #111;   
+color: #fff;   
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;   
+display: flex;   
+flex-direction: column;   
+align-items: center;   
+justify-content: center;   
+height: 100vh;   
+overflow: hidden;   
+user-select: none;   
+}   
+h1 {   
+margin: 0 0 8px 0;   
+font-size: 1.8rem;   
+color: #ff4757;   
+text-shadow: 0 0 10px rgba(255, 71, 87, 0.5);   
+}   
+#game-container {   
+position: relative;   
+box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);   
+border: 4px solid #333;   
+border-radius: 8px;   
+overflow: hidden;   
+background: #000;   
+}   
+canvas {   
+display: block;   
+background: radial-gradient(circle, #1e272e 0%, #0b0e11 100%);   
+}   
+#audio-btn {   
+position: absolute;   
+top: 10px;   
+right: 10px;   
+z-index: 10;   
+padding: 8px 14px;   
+border: 2px solid #2ed573;   
+border-radius: 6px;   
+background: rgba(15, 21, 27, 0.9);   
+color: #fff;   
+font-size: 0.85rem;   
+font-weight: bold;   
+cursor: pointer;   
+box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);   
+}   
+#audio-btn:hover {   
+background: rgba(46, 213, 115, 0.25);   
+}   
+#audio-btn.muted {   
+border-color: #ff4757;   
+}   
+#restart-level-btn {   
+position: absolute;   
+top: 10px;   
+right: 175px;   
+z-index: 10;   
+padding: 8px 14px;   
+border: 2px solid #ffa502;   
+border-radius: 6px;   
+background: rgba(15, 21, 27, 0.9);   
+color: #fff;   
+font-size: 0.85rem;   
+font-weight: bold;   
+cursor: pointer;   
+box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);   
+}   
+#restart-level-btn:hover {   
+background: rgba(255, 165, 2, 0.25);   
+}   
+#ui {   
+margin-top: 10px;   
+font-size: 0.95rem;   
+color: #dfe4ea;   
+text-align: center;   
+line-height: 1.5;   
+}   
+.legend {   
+display: flex;   
+flex-wrap: wrap;   
+gap: 14px;   
+justify-content: center;   
+margin-top: 6px;   
+font-size: 0.85rem;   
+}   
+.dot {   
+display: inline-block;   
+width: 10px;   
+height: 10px;   
+border-radius: 50%;   
+margin-right: 4px;   
+}   
+  
+#level-select-btn {   
+position: absolute;   
+top: 10px;   
+right: 335px;   
+z-index: 10;   
+padding: 8px 14px;   
+border: 2px solid #f1c40f;   
+border-radius: 6px;   
+background: rgba(15, 21, 27, 0.9);   
+color: #fff;   
+font-size: 0.85rem;   
+font-weight: bold;   
+cursor: pointer;   
+box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);   
+}   
+#level-select-btn:hover {   
+background: rgba(241, 196, 15, 0.25);   
+}   
+#level-select-modal {   
+position: absolute;   
+inset: 0;   
+z-index: 25;   
+background: rgba(8, 12, 18, 0.94);   
+display: none;   
+flex-direction: column;   
+padding: 18px 22px;   
+box-sizing: border-box;   
+overflow-y: auto;   
+}   
+#level-select-modal.open {   
+display: flex;   
+}   
+.ls-header {   
+display: flex;   
+justify-content: space-between;   
+align-items: center;   
+margin-bottom: 14px;   
+border-bottom: 1px solid #333;   
+padding-bottom: 10px;   
+}   
+.ls-header h2 {   
+margin: 0;   
+font-size: 1.35rem;   
+color: #f1c40f;   
+}   
+#ls-close-btn {   
+padding: 6px 14px;   
+border: 2px solid #ff4757;   
+border-radius: 6px;   
+background: rgba(255, 71, 87, 0.15);   
+color: #fff;   
+font-weight: bold;   
+cursor: pointer;   
+}   
+#ls-close-btn:hover {   
+background: rgba(255, 71, 87, 0.35);   
+}   
+#level-grid {   
+display: grid;   
+grid-template-columns: repeat(5, minmax(0, 1fr));   
+gap: 10px;   
+}   
+.level-card {   
+background: rgba(30, 39, 46, 0.92);   
+border: 2px solid #3d4f5f;   
+border-radius: 8px;   
+padding: 10px 8px;   
+cursor: pointer;   
+display: flex;   
+flex-direction: column;   
+align-items: center;   
+text-align: center;   
+transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;   
+color: #fff;   
+}   
+.level-card:hover {   
+transform: translateY(-2px);   
+border-color: #f1c40f;   
+background: rgba(44, 58, 71, 0.98);   
+}   
+.level-card.active {   
+border-color: #2ed573;   
+box-shadow: 0 0 12px rgba(46, 213, 115, 0.45);   
+}   
+.lc-top {   
+width: 100%;   
+display: flex;   
+justify-content: space-between;   
+align-items: center;   
+font-size: 0.72rem;   
+color: #a4b0be;   
+margin-bottom: 4px;   
+}   
+.lc-icon {   
+font-size: 1.55rem;   
+line-height: 1.2;   
+margin: 2px 0;   
+}   
+.lc-name {   
+font-size: 0.82rem;   
+font-weight: bold;   
+color: #f1f2f6;   
+margin-bottom: 4px;   
+}   
+.lc-preview {   
+font-size: 0.68rem;   
+color: #ced6e0;   
+line-height: 1.25;   
+}   
+.lc-badges {   
+display: flex;   
+flex-wrap: wrap;   
+gap: 3px;   
+justify-content: center;   
+margin-top: 5px;   
+}   
+.lc-badge {   
+font-size: 0.62rem;   
+padding: 1px 5px;   
+border-radius: 4px;   
+background: rgba(255, 255, 255, 0.1);   
+color: #dfe4ea;   
+}   
+.lc-badge.cp { background: rgba(241, 196, 15, 0.25); color: #f1c40f; }   
+.lc-badge.spike { background: rgba(255, 71, 87, 0.25); color: #ff6b81; }   
+.lc-badge.maze { background: rgba(125, 95, 255, 0.25); color: #c5b6ff; }   
+</style>   
+</head>   
+<body>   
+<h1>Dont Get Hit By the Balls 2 - Master</h1>   
+<div id="game-container">   
+<canvas id="gameCanvas" width="1100" height="650"></canvas>   
+<button id="level-select-btn" type="button">Ã° Âº Levels (1â 25)</button>   
+<button id="restart-level-btn" type="button">Ã Â¢Ã Ã Â» Restart Level</button>   
+<button id="audio-btn" type="button">Ã Â¢Ã Ã Â¶ Start / Unmute</button>   
+<div id="level-select-modal" aria-hidden="true">   
+<div class="ls-header">   
+<h2>Ã° Âº Select Level (1â 25)</h2>   
+<button id="ls-close-btn" type="button">Close (Esc)</button>   
+</div>   
+<div id="level-grid"></div>   
+</div>   
+</div>   
+<div id="ui">   
+<strong>Controls:</strong> <strong>P1 (Green)</strong> = <strong>WASD</strong> | <strong>E</strong> = <strong>Repel Shockwave</strong> &nbsp;|&nbsp; <strong>P2 (Orange)</strong> = <strong>Arrow Keys</strong> (Appears on Input) &nbsp;|&nbsp; <strong>Space</strong> = <strong>Shoot</strong> &nbsp;|&nbsp; <strong>R</strong> = <strong>Reload</strong>   
+<div class="legend">   
+<span><span class="dot" style="background:#a4b0be;"></span>Normal (Reset)</span>   
+<span><span class="dot" style="background:#ff5722;"></span>Fireball (Splash)</span>   
+<span><span class="dot" style="background:#00d2ff;"></span>Ice Ball (Slows You)</span>   
+<span><span class="dot" style="background:#a8ff3e;"></span>Sticky Ball (Slime Trail: Slows &amp; Damages)</span>   
+<span><span class="dot" style="background:#7d5fff;border:1px solid #fff;"></span>Black Hole (Gravity Pull)</span>   
+<span><span class="dot" style="background:#ff3b8d;"></span>Tracking Ball (Pursues You)</span>   
+<span><span class="dot" style="background:#a855f7;border:1px solid #fff;"></span>Machine Gun Tracking Ball (Fires Slow Projectiles)</span>   
+<span><span class="dot" style="background:#fff200;"></span>Speed Ball (Boosts Balls)</span>   
+<span><span class="dot" style="background:#9b111e;border:1px solid #ff4757;"></span>Mimic Ball (Mirrors &amp; Hunts You)</span>   
+<span><span class="dot" style="background:#f1c40f;"></span>Checkpoint (Select Levels)</span>   
+<span><span class="dot" style="background:#1e90ff;border:1px solid #fff;"></span>Your Shot (Space)</span>   
+</div>   
+</div>   
+  
+<script>   
+const canvas = document.getElementById('gameCanvas');   
+const ctx = canvas.getContext('2d');   
+const audioBtn = document.getElementById('audio-btn');   
+const restartLevelBtn = document.getElementById('restart-level-btn');   
+  
+let audioCtx = null;   
+let soundEnabled = false;   
+  
+function initAudio() {   
+const AudioContextClass = window.AudioContext || window.webkitAudioContext;   
+if (!AudioContextClass) return;   
+if (!audioCtx) {   
+audioCtx = new AudioContextClass();   
+}   
+if (audioCtx.state === 'suspended') {   
+audioCtx.resume().catch(() => {});   
+}   
+}   
+  
+function playTone(freq, duration, type = 'sine', volume = 0.12, endFreq = null) {   
+if (!soundEnabled || !audioCtx || audioCtx.state !== 'running') return;   
+const now = audioCtx.currentTime;   
+const osc = audioCtx.createOscillator();   
+const gain = audioCtx.createGain();   
+osc.type = type;   
+osc.frequency.setValueAtTime(freq, now);   
+if (endFreq !== null) {   
+osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);   
+}   
+gain.gain.setValueAtTime(volume, now);   
+gain.gain.exponentialRampToValueAtTime(0.001, now + duration);   
+osc.connect(gain);   
+gain.connect(audioCtx.destination);   
+osc.start(now);   
+osc.stop(now + duration);   
+}   
+  
+function playSound(effect) {   
+if (!soundEnabled || !audioCtx) return;   
+if (effect === 'start') {   
+playTone(440, 0.12, 'triangle', 0.12, 660);   
+setTimeout(() => playTone(660, 0.16, 'triangle', 0.12, 880), 90);   
+} else if (effect === 'hit') {   
+playTone(220, 0.2, 'sawtooth', 0.14, 70);   
+} else if (effect === 'ice') {   
+playTone(900, 0.18, 'sine', 0.1, 1400);   
+} else if (effect === 'sticky') {   
+playTone(180, 0.16, 'square', 0.08, 110);   
+} else if (effect === 'checkpoint') {   
+playTone(523.25, 0.12, 'triangle', 0.12);   
+setTimeout(() => playTone(783.99, 0.2, 'triangle', 0.12), 100);   
+} else if (effect === 'shoot') {   
+playTone(580, 0.08, 'square', 0.09, 180);   
+} else if (effect === 'reload') {   
+playTone(320, 0.1, 'triangle', 0.09, 520);   
+setTimeout(() => playTone(520, 0.12, 'triangle', 0.09, 700), 90);   
+} else if (effect === 'empty') {   
+playTone(140, 0.06, 'square', 0.06, 90);   
+} else if (effect === 'levelClear') {   
+playTone(523.25, 0.12, 'triangle', 0.12);   
+setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.12), 90);   
+setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.14), 180);   
+}   
+}   
+  
+  
+// --- Procedural Web Audio Synthesizer BGM ---
+let bgmTimer = null;
+let bgmStep = 0;
+const BGM_STEP_MS = 227; // ~132 BPM eighth notes
+const SCALE_MIDI = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 79]; // C major
+const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+function playSynthVoice(freq, dur, type, vol, cutoff = 1800) {
+  if (!soundEnabled || !audioCtx || audioCtx.state !== 'running' || !freq) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const filter = audioCtx.createBiquadFilter();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(cutoff, now);
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.02);
+}
+
+function startBgm() {
+  if (bgmTimer !== null) return;
+  initAudio();
+  bgmTimer = setInterval(() => {
+    if (!soundEnabled || !gameRunning || !audioCtx || audioCtx.state !== 'running') return;
+    const step = bgmStep % 32;
+    const bar = Math.floor(step / 8);
+    const beat = step % 8;
+    const dur = (BGM_STEP_MS / 1000) * 0.85;
+    // Chord roots: C, Dm/G, C/Em, F/G
+    const rootMidi = [48, 50, 48, 53][bar];
+    const fifthMidi = rootMidi + 7;
+    // Procedural bass pulse on even eighth notes
+    if (beat % 2 === 0) {
+      playSynthVoice(midiToFreq(beat % 4 === 0 ? rootMidi : fifthMidi), dur * 1.1, 'triangle', 0.055, 600);
+    }
+    // Procedural arpeggiated lead
+    if (beat !== 1 && beat !== 7) {
+      const deg = (beat + bar * 2) % SCALE_MIDI.length;
+      playSynthVoice(midiToFreq(SCALE_MIDI[deg] + (beat === 4 ? 12 : 0)), dur, 'square', 0.028, 1600);
+    }
+    // Soft high harmonic shimmer on bar downbeats
+    if (beat === 0 || beat === 4) {
+      playSynthVoice(midiToFreq(rootMidi + (beat === 0 ? 24 : 28)), dur * 0.65, 'sine', 0.018, 3200);
+    }
+    bgmStep++;
+  }, BGM_STEP_MS);
+}
+
+function stopBgm() {
+  if (bgmTimer !== null) {
+    clearInterval(bgmTimer);
+    bgmTimer = null;
+  }
+}
+
+function updateAudioButton() {   
+if (!audioBtn) return;   
+if (!gameRunning) {   
+audioBtn.textContent = soundEnabled ? 'Ã Â¢Ã Ã Â¶ Start Game (Sound On)' : 'Ã Â¢Ã Ã Â¶ Start / Unmute';   
+audioBtn.classList.toggle('muted', false);   
+} else if (soundEnabled) {   
+audioBtn.textContent = 'Ã Â°Ã Ã Ã Mute';   
+audioBtn.classList.toggle('muted', false);   
+} else {   
+audioBtn.textContent = 'Ã Â°Ã Ã Ã Unmute';   
+audioBtn.classList.toggle('muted', true);   
+}   
+}   
+  
+if (audioBtn) {   
+audioBtn.addEventListener('click', () => {   
+initAudio();   
+if (!gameRunning) {   
+soundEnabled = true;   
+startGame();   
+playSound('start');   
+} else {   
+soundEnabled = !soundEnabled;   
+if (soundEnabled) { playSound('start'); startBgm(); } else { stopBgm(); }   
+}   
+updateAudioButton();   
+});   
+}   
+  
+function restartLevel() {   
+for (const k of Object.keys(keys)) keys[k] = false;   
+levelTransitionTimer = 0;   
+if (!gameRunning) {   
+initAudio();   
+setupLevel(level);   
+gameRunning = true;   
+updateAudioButton();  
+if (soundEnabled) startBgm();  
+loop();   
+} else {   
+setupLevel(level);   
+}   
+if (restartLevelBtn) restartLevelBtn.blur();   
+}   
+  
+if (restartLevelBtn) {   
+restartLevelBtn.addEventListener('click', restartLevel);   
+}   
+  
+const SAFE_START_W = 85;   
+const SAFE_FINISH_W = 85;   
+const CHECKPOINT_W = 80;   
+const CHECKPOINT_H = 90;   
+const MAX_ACTIVE_BALLS = 36;   
+const MAX_TRACKING_GROUPS = 3;   
+const MAX_TRACKING_GROUP_SIZE = 4;   
+const MAX_MG_BALLS = 3;   
+const MAX_ENEMY_BULLETS = 24;   
+const MIN_MG_FIRE_COOLDOWN = 45;   
+  
+let gameRunning = false;   
+let level = 1;   
+let hits = 0;   
+let levelTransitionTimer = 0;   
+let animationFrameId = null;   
+  
+const players = [   
+{   
+id: 1,   
+label: 'P1',   
+x: SAFE_START_W / 2,   
+y: canvas.height / 2,   
+spawnOffsetY: 0,   
+radius: 12,   
+baseSpeed: 2.8,   
+speed: 2.8,   
+color: '#2ed573',   
+hp: 100,   
+maxHp: 100,   
+invulnTimer: 0,   
+trail: [],   
+slowTimer: 0,   
+stickyTimer: 0,   
+burnTimer: 0,   
+facingAngle: 0,   
+walkPhase: 0,   
+isMoving: false,   
+finished: false,   
+inSafeZone: true,   
+active: true,   
+ammo: 6,   
+maxAmmo: 6,   
+shootCooldown: 0,   
+shootCooldownMax: 12,   
+reloadTimer: 0,   
+reloadDuration: 75,   
+controls: { up: ['w', 'W'], down: ['s', 'S'], left: ['a', 'A'], right: ['d', 'D'] }   
+},   
+{   
+id: 2,   
+label: 'P2',   
+x: SAFE_START_W / 2,   
+y: canvas.height / 2 + 42,   
+spawnOffsetY: 42,   
+radius: 12,   
+baseSpeed: 2.8,   
+speed: 2.8,   
+color: '#ffa502',   
+hp: 100,   
+maxHp: 100,   
+invulnTimer: 0,   
+trail: [],   
+slowTimer: 0,   
+stickyTimer: 0,   
+burnTimer: 0,   
+facingAngle: 0,   
+walkPhase: 0,   
+isMoving: false,   
+finished: false,   
+inSafeZone: true,   
+active: false,   
+ammo: 6,   
+maxAmmo: 6,   
+shootCooldown: 0,   
+shootCooldownMax: 12,   
+reloadTimer: 0,   
+reloadDuration: 75,   
+controls: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'] }   
+}   
+];   
+  
+const keys = {};   
+  
+function fireBullet(pl) {   
+if (!pl || !pl.active) return;   
+if (pl.reloadTimer > 0 || pl.shootCooldown > 0) return;   
+if (pl.ammo <= 0) {   
+pl.reloadTimer = pl.reloadDuration;   
+playSound('empty');   
+return;   
+}   
+const speed = 8.5;   
+const barrelLen = 18;   
+const bx = pl.x + Math.cos(pl.facingAngle) * barrelLen;   
+const by = pl.y + Math.sin(pl.facingAngle) * barrelLen;   
+bullets.push({   
+x: bx,   
+y: by,   
+vx: Math.cos(pl.facingAngle) * speed,   
+vy: Math.sin(pl.facingAngle) * speed,   
+radius: 5,   
+ownerId: pl.id   
+});   
+pl.ammo--;   
+pl.shootCooldown = pl.shootCooldownMax;   
+if (pl.ammo <= 0) {   
+pl.reloadTimer = pl.reloadDuration;   
+}   
+playSound('shoot');   
+for (let i = 0; i < 6; i++) {   
+const spread = (Math.random() - 0.5) * 0.7;   
+const a = pl.facingAngle + spread;   
+const spd = 1.5 + Math.random() * 2;   
+particles.push({   
+x: bx,   
+y: by,   
+vx: Math.cos(a) * spd,   
+vy: Math.sin(a) * spd,   
+size: 2 + Math.random() * 2,   
+color: '#1e90ff',   
+alpha: 1   
+});   
+}   
+}   
+  
+const handleKeyDown = (e) => {   
+keys[e.key] = true;   
+  
+const p2Keys = [   
+...players[1].controls.up,   
+...players[1].controls.down,   
+...players[1].controls.left,   
+...players[1].controls.right   
+];   
+if (p2Keys.includes(e.key) && !players[1].active) {   
+players[1].active = true;   
+players[1].x = players[0].x;   
+players[1].y = players[0].y;   
+}   
+  
+if (e.code === 'Space') {   
+e.preventDefault();   
+if (!gameRunning) {   
+startGame();   
+} else {   
+fireBullet(players[0]);   
+}   
+}   
+if ((e.key === 'e' || e.key === 'E') && gameRunning) {  
+ triggerRepelShockwave(players[0]);  
+}  
+if ((e.key === 'r' || e.key === 'R') && gameRunning) {   
+const p1 = players[0];   
+if (p1.ammo < p1.maxAmmo && p1.reloadTimer === 0) {   
+p1.reloadTimer = p1.reloadDuration;   
+playSound('reload');   
+}   
+}   
+};   
+  
+const handleKeyUp = (e) => {   
+keys[e.key] = false;   
+};   
+  
+window.addEventListener('keydown', handleKeyDown);   
+window.addEventListener('keyup', handleKeyUp);   
+  
+let balls = [];   
+let bullets = [];   
+let enemyBullets = [];  
+  
+// --- E Key Repel Shockwave Ability ---  
+const REPEL_RADIUS = 220;  
+const REPEL_FORCE = 14;  
+const REPEL_COOLDOWN_FRAMES = 240; // 4 seconds at 60fps  
+let repelCooldown = 0;  
+let shockwaves = [];  
+  
+function triggerRepelShockwave(pl) {  
+ if (!gameRunning || !pl || repelCooldown > 0) return;  
+ repelCooldown = REPEL_COOLDOWN_FRAMES;  
+ shockwaves.push({  
+ x: pl.x,  
+ y: pl.y,  
+ r: (pl.radius || 14),  
+ maxR: REPEL_RADIUS,  
+ alpha: 1.0,  
+ });  
+ if (typeof playTone === 'function') {  
+ playTone(520, 0.22, 'sawtooth', 0.14, 110);  
+ playTone(260, 0.28, 'square', 0.08, 65);  
+ }  
+ // Push active balls outward  
+ for (let i = 0; i < balls.length; i++) {  
+ const b = balls[i];  
+ const dx = b.x - pl.x;  
+ const dy = b.y - pl.y;  
+ const dist = Math.hypot(dx, dy);  
+ if (dist > 0 && dist < REPEL_RADIUS) {  
+ const falloff = 1 - (dist / REPEL_RADIUS) * 0.45;  
+ const nx = dx / dist;  
+ const ny = dy / dist;  
+ b.vx += nx * REPEL_FORCE * falloff;  
+ b.vy += ny * REPEL_FORCE * falloff;  
+ // Nudge slightly away so it clears immediately  
+ b.x += nx * 10 * falloff;  
+ b.y += ny * 10 * falloff;  
+ }  
+ }  
+ // Clear enemy projectiles caught in the shockwave  
+ if (Array.isArray(enemyBullets)) {  
+ for (let i = enemyBullets.length - 1; i >= 0; i--) {  
+ const eb = enemyBullets[i];  
+ if (Math.hypot(eb.x - pl.x, eb.y - pl.y) < REPEL_RADIUS) {  
+ enemyBullets.splice(i, 1);  
+ }  
+ }  
+ }  
+}  
+   
+let obstacles = [];   
+let checkpoint = null;   
+let splashEffects = [];   
+let particles = [];   
+let slimeTrail = [];   
+let spikeWallY = 0;   
+let spikeWallDir = 1;   
+  
+function getObstaclesForLevel(lvl) {   
+const startX = SAFE_START_W;   
+const playW = canvas.width - SAFE_START_W - SAFE_FINISH_W;   
+const h = canvas.height;   
+const list = [];   
+  
+if (lvl === 6) {   
+list.push({ x: startX + playW * 0.48, y: 0, w: 36, h: h * 0.28 });   
+list.push({ x: startX + playW * 0.48, y: h * 0.72, w: 36, h: h * 0.28 });   
+}   
+if (lvl >= 2) {   
+list.push({ x: startX + playW * 0.24, y: h * 0.14, w: 28, h: h * 0.26 });   
+list.push({ x: startX + playW * 0.68, y: h * 0.56, w: 28, h: h * 0.26 });   
+}   
+if (lvl >= 3) {   
+list.push({ x: startX + playW * 0.45, y: h * 0.08, w: 30, h: h * 0.22 });   
+list.push({ x: startX + playW * 0.45, y: h * 0.70, w: 30, h: h * 0.22 });   
+}   
+if (lvl >= 4) {   
+list.push({ x: startX + playW * 0.16, y: h * 0.58, w: 24, h: h * 0.22 });   
+list.push({ x: startX + playW * 0.80, y: h * 0.18, w: 24, h: h * 0.22 });   
+}   
+if (lvl === 4 || lvl >= 9) {   
+const variant = lvl % 3;   
+if (variant === 0) {   
+return [   
+{ x: startX + playW * 0.16, y: 0, w: 24, h: h * 0.30 },   
+{ x: startX + playW * 0.16, y: h * 0.70, w: 24, h: h * 0.30 },   
+{ x: startX + playW * 0.36, y: 0, w: 24, h: h * 0.36 },   
+{ x: startX + playW * 0.62, y: h * 0.64, w: 24, h: h * 0.36 },   
+{ x: startX + playW * 0.82, y: 0, w: 24, h: h * 0.30 },   
+{ x: startX + playW * 0.82, y: h * 0.70, w: 24, h: h * 0.30 }   
+];   
+} else if (variant === 1) {   
+return [   
+{ x: startX + playW * 0.20, y: h * 0.10, w: 26, h: h * 0.30 },   
+{ x: startX + playW * 0.20, y: h * 0.60, w: 26, h: h * 0.30 },   
+{ x: startX + playW * 0.48, y: h * 0.24, w: 26, h: h * 0.52 },   
+{ x: startX + playW * 0.76, y: h * 0.10, w: 26, h: h * 0.30 },   
+{ x: startX + playW * 0.76, y: h * 0.60, w: 26, h: h * 0.30 }   
+];   
+} else {   
+return [   
+{ x: startX + playW * 0.24, y: 0, w: 24, h: h * 0.44 },   
+{ x: startX + playW * 0.49, y: h * 0.28, w: 24, h: h * 0.44 },   
+{ x: startX + playW * 0.74, y: 0, w: 24, h: h * 0.44 }   
+];   
+}   
+}   
+return list;   
+}   
+  
+function spawnBall(type) {   
+if (balls.length >= MAX_ACTIVE_BALLS) return;   
+if (type === 'speed' && balls.some((b) => b.type === 'speed')) return;   
+const radius = type === 'fire' ? 13 : (type === 'sticky' ? 14 : (type === 'blackhole' ? 14 : (type === 'mimic' ? 16 : (type === 'tracking' || type === 'speed' || type === 'machinegun' ? 12 : 11))));   
+const baseSpeed = 0.8 + Math.random() * 0.55 + Math.min(2.0, (level - 1) * 0.22);   
+const speed = type === 'blackhole' ? baseSpeed * 0.55 : (type === 'tracking' ? baseSpeed * 0.72 : (type === 'sticky' ? baseSpeed * 0.75 : (type === 'fire' ? baseSpeed * 0.9 : (type === 'speed' ? baseSpeed * 1.15 : baseSpeed))));   
+const x = SAFE_START_W + 40 + Math.random() * (canvas.width - SAFE_START_W - SAFE_FINISH_W - 80);   
+const y = 40 + Math.random() * (canvas.height - 80);   
+const angle = Math.random() * Math.PI * 2;   
+const colorMap = {   
+normal: '#a4b0be',   
+fire: '#ff5722',   
+ice: '#00d2ff',   
+sticky: '#a8ff3e',   
+blackhole: '#7d5fff',   
+tracking: '#ff3b8d',   
+machinegun: '#a855f7',   
+speed: '#fff200',   
+mimic: '#9b111e'   
+};   
+balls.push({   
+x, y, radius,   
+vx: Math.cos(angle) * speed,   
+vy: Math.sin(angle) * speed,   
+maxSpeed: speed,   
+type,   
+color: colorMap[type],   
+splashCooldown: 0,   
+pullRadius: type === 'blackhole' ? 115 : 0,   
+trackRadius: type === 'tracking' ? 105 : (type === 'machinegun' ? 260 : 0),   
+fireCooldown: type === 'machinegun' ? 40 : 0,   
+freezeRadius: type === 'ice' ? 95 : 0,   
+burnRadius: type === 'fire' ? 105 : 0,   
+boostRadius: type === 'speed' ? 125 : 0,   
+mimicRadius: type === 'mimic' ? 190 : 0,   
+mimicMood: 0,   
+prevTargetX: null,   
+prevTargetY: null,   
+boostTimer: 0   
+});   
+}   
+  
+function setupLevel(lvl) {   
+level = lvl;   
+balls = [];   
+bullets = [];   
+enemyBullets = [];   
+splashEffects = [];   
+particles = [];   
+slimeTrail = [];   
+spikeWallY = 0;   
+spikeWallDir = 1;   
+obstacles = getObstaclesForLevel(lvl);   
+checkpoint = (lvl % 2 === 0) ? {   
+x: (canvas.width - CHECKPOINT_W) / 2,   
+y: (canvas.height - CHECKPOINT_H) / 2,   
+w: CHECKPOINT_W,   
+h: CHECKPOINT_H,   
+reached: false   
+} : null;   
+for (const pl of players) {   
+pl.shootCooldownMax = lvl >= 10 ? 6 : 12;   
+}   
+resetPlayerToStart();   
+  
+const singleHazardType = lvl === 5 ? 'fire' : (lvl === 6 ? 'ice' : (lvl === 7 ? 'sticky' : (lvl === 8 ? 'blackhole' : null)));   
+const totalBalls = Math.min(22, 6 + Math.floor(lvl * 1.5));   
+for (let i = 0; i < totalBalls; i++) {   
+let type = singleHazardType || 'normal';   
+if (!singleHazardType) {   
+const pool = ['normal', 'fire', 'ice', 'sticky', 'speed', 'mimic', 'tracking'];   
+if (lvl >= 3) pool.push('blackhole');   
+if (balls.some((b) => b.type === 'speed')) { const sIdx = pool.indexOf('speed'); if (sIdx !== -1) pool.splice(sIdx, 1); }   
+type = pool[Math.floor(Math.random() * pool.length)];   
+}   
+spawnBall(type);   
+}   
+const numGroups = Math.min(MAX_TRACKING_GROUPS, 1 + Math.floor(lvl / 3));   
+const groupSize = Math.min(MAX_TRACKING_GROUP_SIZE, 2 + Math.floor(lvl / 3));   
+for (let g = 0; g < numGroups; g++) {   
+const cx = SAFE_START_W + 70 + Math.random() * (canvas.width - SAFE_START_W - SAFE_FINISH_W - 140);   
+const cy = 70 + Math.random() * (canvas.height - 140);   
+for (let t = 0; t < groupSize; t++) {   
+spawnBall('tracking');   
+const tb = balls[balls.length - 1];   
+if (tb) {   
+const spreadAngle = (Math.PI * 2 * t) / groupSize;   
+tb.x = Math.max(SAFE_START_W + tb.radius, Math.min(canvas.width - SAFE_FINISH_W - tb.radius, cx + Math.cos(spreadAngle) * 26));   
+tb.y = Math.max(tb.radius, Math.min(canvas.height - tb.radius, cy + Math.sin(spreadAngle) * 26));   
+}   
+}   
+}   
+const mgCount = Math.min(MAX_MG_BALLS, 1 + Math.floor(lvl / 4));   
+for (let m = 0; m < mgCount; m++) {   
+spawnBall('machinegun');   
+}   
+if (lvl === 5) {   
+spawnBall('speed');   
+const sb = balls[balls.length - 1];   
+if (sb && sb.type === 'speed') {   
+sb.vx *= 1.4;   
+sb.vy *= 1.4;   
+sb.maxSpeed *= 1.4;   
+}   
+}   
+}   
+  
+function resetPlayerToStart(p) {   
+const targets = p ? [p] : players;   
+for (const pl of targets) {   
+if (!pl.active) continue;   
+if (checkpoint && checkpoint.reached) {   
+pl.x = checkpoint.x + checkpoint.w / 2;   
+pl.y = checkpoint.y + checkpoint.h / 2 + (pl.id === 2 ? 15 : -15);   
+} else {   
+pl.x = SAFE_START_W / 2;   
+pl.y = canvas.height / 2 + (pl.id === 2 ? 20 : -20);   
+}   
+pl.hp = pl.maxHp;   
+pl.invulnTimer = 0;   
+pl.trail = [];   
+pl.slowTimer = 0;   
+pl.stickyTimer = 0;   
+pl.burnTimer = 0;   
+pl.speed = pl.baseSpeed;   
+pl.isMoving = false;   
+pl.finished = false;   
+pl.inSafeZone = true;   
+pl.ammo = pl.maxAmmo;   
+pl.shootCooldown = 0;   
+pl.reloadTimer = 0;   
+}   
+}   
+  
+function damagePlayer(pl, amount) {   
+if (!pl.active || pl.inSafeZone || pl.invulnTimer > 0) return;   
+pl.hp = Math.max(0, pl.hp - amount);   
+pl.invulnTimer = 50;   
+playSound('hit');   
+if (pl.hp <= 0) {   
+hits++;   
+resetPlayerToStart(pl);   
+}   
+}   
+  
+function startGame() {   
+if (animationFrameId !== null) {   
+cancelAnimationFrame(animationFrameId);   
+animationFrameId = null;   
+}   
+for (const k of Object.keys(keys)) keys[k] = false;   
+hits = 0;   
+levelTransitionTimer = 0;   
+players[1].active = false;   
+initAudio();   
+setupLevel(1);   
+gameRunning = true;   
+updateAudioButton();   
+if (soundEnabled) startBgm();   
+loop();   
+}   
+  
+function triggerSplash(x, y, color, radius) {   
+splashEffects.push({   
+x, y,   
+radius: 8,   
+maxRadius: radius,   
+color,   
+alpha: 0.9   
+});   
+for (let i = 0; i < 14; i++) {   
+const a = Math.random() * Math.PI * 2;   
+const spd = 1 + Math.random() * 2.5;   
+particles.push({   
+x, y,   
+vx: Math.cos(a) * spd,   
+vy: Math.sin(a) * spd,   
+size: 2 + Math.random() * 3,   
+color,   
+alpha: 1   
+});   
+}   
+}   
+  
+function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {   
+const closestX = Math.max(rx, Math.min(cx, rx + rw));   
+const closestY = Math.max(ry, Math.min(cy, ry + rh));   
+const dx = cx - closestX;   
+const dy = cy - closestY;   
+return (dx * dx + dy * dy) < (cr * cr);   
+}   
+  
+function update() {  
+ if (repelCooldown > 0) repelCooldown--;  
+ for (let i = shockwaves.length - 1; i >= 0; i--) {  
+ const sw = shockwaves[i];  
+ sw.r += 16;  
+ sw.alpha -= 0.04;  
+ if (sw.r >= sw.maxR || sw.alpha <= 0) shockwaves.splice(i, 1);  
+ }   
+if (!gameRunning) return;   
+  
+if (levelTransitionTimer > 0) {   
+levelTransitionTimer--;   
+if (levelTransitionTimer === 0) {   
+setupLevel(level + 1);   
+}   
+return;   
+}   
+  
+for (const pl of players) {   
+if (!pl.active) continue;   
+  
+if (pl.invulnTimer > 0) pl.invulnTimer--;   
+if (pl.burnTimer > 0) pl.burnTimer--;   
+if (pl.shootCooldown > 0) pl.shootCooldown--;   
+if (pl.reloadTimer > 0) {   
+pl.reloadTimer--;   
+if (pl.reloadTimer === 0) {   
+pl.ammo = pl.maxAmmo;   
+playSound('reload');   
+}   
+}   
+  
+if (pl.stickyTimer > 0) {   
+pl.stickyTimer--;   
+pl.speed = pl.baseSpeed * 0.18;   
+} else if (pl.slowTimer > 0) {   
+pl.slowTimer--;   
+pl.speed = pl.baseSpeed * 0.45;   
+} else {   
+pl.speed = pl.baseSpeed;   
+}   
+  
+let nextX = pl.x;   
+let nextY = pl.y;   
+let dxInput = 0;   
+let dyInput = 0;   
+if (pl.controls.up.some((k) => keys[k])) { nextY -= pl.speed; dyInput -= 1; }   
+if (pl.controls.down.some((k) => keys[k])) { nextY += pl.speed; dyInput += 1; }   
+if (pl.controls.left.some((k) => keys[k])) { nextX -= pl.speed; dxInput -= 1; }   
+if (pl.controls.right.some((k) => keys[k])) { nextX += pl.speed; dxInput += 1; }   
+  
+pl.isMoving = (dxInput !== 0 || dyInput !== 0);   
+if (pl.isMoving) {   
+pl.facingAngle = Math.atan2(dyInput, dxInput);   
+const strideSpeed = pl.stickyTimer > 0 ? 0.08 : (pl.slowTimer > 0 ? 0.14 : 0.28);   
+pl.walkPhase += strideSpeed;   
+}   
+  
+nextX = Math.max(pl.radius, Math.min(canvas.width - pl.radius, nextX));   
+nextY = Math.max(pl.radius, Math.min(canvas.height - pl.radius, nextY));   
+  
+let blockedX = false;   
+let blockedY = false;   
+for (const obs of obstacles) {   
+if (circleRectCollide(nextX, pl.y, pl.radius, obs.x, obs.y, obs.w, obs.h)) blockedX = true;   
+if (circleRectCollide(pl.x, nextY, pl.radius, obs.x, obs.y, obs.w, obs.h)) blockedY = true;   
+}   
+if (!blockedX) pl.x = nextX;   
+if (!blockedY) pl.y = nextY;   
+  
+if (pl.isMoving) {   
+const trailColor = pl.stickyTimer > 0 ? '#a8ff3e' : (pl.burnTimer > 0 ? '#ff5722' : (pl.slowTimer > 0 ? '#00d2ff' : pl.color));   
+pl.trail.push({ x: pl.x, y: pl.y, color: trailColor });   
+if (pl.trail.length > 42) pl.trail.shift();   
+} else if (pl.trail.length > 0) {   
+pl.trail.shift();   
+}   
+  
+const inCheckpoint = checkpoint && circleRectCollide(pl.x, pl.y, pl.radius, checkpoint.x, checkpoint.y, checkpoint.w, checkpoint.h);   
+if (inCheckpoint && !checkpoint.reached) {   
+checkpoint.reached = true;   
+triggerSplash(checkpoint.x + checkpoint.w / 2, checkpoint.y + checkpoint.h / 2, '#f1c40f', 52);   
+playSound('checkpoint');   
+}   
+pl.finished = (pl.x >= canvas.width - SAFE_FINISH_W + pl.radius);   
+pl.inSafeZone = (pl.x < SAFE_START_W) || (pl.x > canvas.width - SAFE_FINISH_W) || inCheckpoint;   
+}   
+  
+const activePlayers = players.filter((p) => p.active);   
+if (activePlayers.length > 0 && activePlayers.every((pl) => pl.finished)) {   
+levelTransitionTimer = 60;   
+playSound('levelClear');   
+return;   
+}   
+  
+if (level === 6 || level === 7) {   
+spikeWallY += spikeWallDir * 0.7;   
+const maxSpikeY = level === 7 ? canvas.height / 2 : 230;   
+if (spikeWallY >= maxSpikeY) {   
+spikeWallY = maxSpikeY;   
+spikeWallDir = -1;   
+} else if (spikeWallY <= 0) {   
+spikeWallY = 0;   
+spikeWallDir = 1;   
+}   
+for (const pl of players) {   
+if (pl.active && !pl.inSafeZone && spikeWallY > 0 && (pl.y - pl.radius < spikeWallY || pl.y + pl.radius > canvas.height - spikeWallY)) {   
+playSound('hit');   
+hits++;   
+resetPlayerToStart(pl);   
+}   
+}   
+}   
+  
+for (const eb of enemyBullets) {   
+ctx.save();   
+ctx.beginPath();   
+ctx.arc(eb.x, eb.y, eb.radius, 0, Math.PI * 2);   
+ctx.fillStyle = '#a855f7';   
+ctx.shadowColor = '#a855f7';   
+ctx.shadowBlur = 8;   
+ctx.fill();   
+ctx.lineWidth = 1.5;   
+ctx.strokeStyle = '#ffffff';   
+ctx.stroke();   
+ctx.restore();   
+}   
+  
+for (const b of balls) {   
+b.x += b.vx;   
+b.y += b.vy;   
+if (b.splashCooldown > 0) b.splashCooldown--;   
+if (b.type === 'sticky') {   
+const last = b.lastSlime;   
+const distSince = last ? Math.hypot(b.x - last.x, b.y - last.y) : Infinity;   
+if (distSince >= 14) {   
+slimeTrail.push({ x: b.x, y: b.y, radius: b.radius * 0.9, alpha: 1 });   
+b.lastSlime = { x: b.x, y: b.y };   
+if (slimeTrail.length > 600) slimeTrail.shift();   
+}   
+}   
+if (b.boostTimer > 0) {   
+b.boostTimer--;   
+if (Math.random() < 0.55) {   
+const spd = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;   
+const nx = -b.vx / spd;   
+const ny = -b.vy / spd;   
+particles.push({   
+x: b.x + nx * b.radius * 0.6 + (Math.random() - 0.5) * b.radius * 0.9,   
+y: b.y + ny * b.radius * 0.6 + (Math.random() - 0.5) * b.radius * 0.9,   
+vx: nx * (0.6 + Math.random() * 1.1) + (Math.random() - 0.5) * 0.5,   
+vy: ny * (0.6 + Math.random() * 1.1) + (Math.random() - 0.5) * 0.5,   
+size: 1.8 + Math.random() * 2.2,   
+color: Math.random() < 0.65 ? '#fff200' : '#fffa65',   
+alpha: 0.9   
+});   
+}   
+if (b.boostTimer === 0) {   
+const curSpd = Math.sqrt(b.vx * b.vx + b.vy * b.vy);   
+if (curSpd > b.maxSpeed) {   
+b.vx = (b.vx / curSpd) * b.maxSpeed;   
+b.vy = (b.vy / curSpd) * b.maxSpeed;   
+}   
+}   
+}   
+  
+if (b.x - b.radius < SAFE_START_W) {   
+b.x = SAFE_START_W + b.radius;   
+b.vx = Math.abs(b.vx);   
+spawnBounceParticles(b.x - b.radius, b.y, b.color, 5);   
+if (b.type === 'fire' && b.splashCooldown === 0) {   
+triggerSplash(b.x, b.y, '#ff5722', 48);   
+b.splashCooldown = 90;   
+}   
+}   
+if (b.x + b.radius > canvas.width - SAFE_FINISH_W) {   
+b.x = canvas.width - SAFE_FINISH_W - b.radius;   
+b.vx = -Math.abs(b.vx);   
+spawnBounceParticles(b.x + b.radius, b.y, b.color, 5);   
+if (b.type === 'fire' && b.splashCooldown === 0) {   
+triggerSplash(b.x, b.y, '#ff5722', 48);   
+b.splashCooldown = 90;   
+}   
+}   
+if (b.y - b.radius < 0) {   
+b.y = b.radius;   
+b.vy = Math.abs(b.vy);   
+spawnBounceParticles(b.x, 2, b.color, 5);   
+}   
+if (b.y + b.radius > canvas.height) {   
+b.y = canvas.height - b.radius;   
+b.vy = -Math.abs(b.vy);   
+spawnBounceParticles(b.x, canvas.height - 2, b.color, 5);   
+}   
+  
+for (const obs of obstacles) {   
+if (circleRectCollide(b.x, b.y, b.radius, obs.x, obs.y, obs.w, obs.h)) {   
+const prevX = b.x - b.vx;   
+if (prevX < obs.x || prevX > obs.x + obs.w) b.vx *= -1;   
+else b.vy *= -1;   
+b.x += b.vx * 1.2;   
+b.y += b.vy * 1.2;   
+spawnBounceParticles(b.x, b.y, b.color, 6);   
+}   
+}   
+  
+if (checkpoint && circleRectCollide(b.x, b.y, b.radius, checkpoint.x, checkpoint.y, checkpoint.w, checkpoint.h)) {   
+const prevX = b.x - b.vx;   
+if (prevX < checkpoint.x || prevX > checkpoint.x + checkpoint.w) b.vx *= -1;   
+else b.vy *= -1;   
+b.x += b.vx * 1.4;   
+b.y += b.vy * 1.4;   
+spawnBounceParticles(b.x, b.y, '#f1c40f', 6);   
+}   
+  
+if (b.type === 'tracking' || b.type === 'machinegun') {   
+let target = null;   
+let closestDist = b.trackRadius;   
+for (const pl of players) {   
+if (pl.active && !pl.inSafeZone) {   
+const dx = pl.x - b.x;   
+const dy = pl.y - b.y;   
+const dist = Math.sqrt(dx * dx + dy * dy);   
+if (dist < closestDist) {   
+closestDist = dist;   
+target = pl;   
+}   
+}   
+}   
+if (target && closestDist > 1) {   
+const dx = target.x - b.x;   
+const dy = target.y - b.y;   
+const steer = b.type === 'machinegun' ? 0.05 : 0.065;   
+const desiredVx = (dx / closestDist) * b.maxSpeed;   
+const desiredVy = (dy / closestDist) * b.maxSpeed;   
+b.vx += (desiredVx - b.vx) * steer;   
+b.vy += (desiredVy - b.vy) * steer;   
+const spd = Math.sqrt(b.vx * b.vx + b.vy * b.vy);   
+if (spd > b.maxSpeed) {   
+b.vx = (b.vx / spd) * b.maxSpeed;   
+b.vy = (b.vy / spd) * b.maxSpeed;   
+}   
+if (b.type === 'machinegun') {   
+if (b.fireCooldown > 0) {   
+b.fireCooldown--;   
+} else {   
+const projSpeed = 2.6;   
+const aimAngle = Math.atan2(dy, dx);   
+if (enemyBullets.length < MAX_ENEMY_BULLETS) enemyBullets.push({   
+x: b.x + Math.cos(aimAngle) * (b.radius + 6),   
+y: b.y + Math.sin(aimAngle) * (b.radius + 6),   
+vx: Math.cos(aimAngle) * projSpeed,   
+vy: Math.sin(aimAngle) * projSpeed,   
+radius: 5.5   
+});   
+b.fireCooldown = MIN_MG_FIRE_COOLDOWN;   
+}   
+}   
+}   
+}   
+  
+if (b.type === 'mimic') {   
+let target = null;   
+let closestDist = Infinity;   
+for (const pl of players) {   
+if (pl.active && !pl.inSafeZone) {   
+const dx = pl.x - b.x;   
+const dy = pl.y - b.y;   
+const dist = Math.sqrt(dx * dx + dy * dy);   
+if (dist < closestDist) {   
+closestDist = dist;   
+target = pl;   
+}   
+}   
+}   
+if (target) {   
+const dx = target.x - b.x;   
+const dy = target.y - b.y;   
+let moveX = 0;   
+let moveY = 0;   
+if (b.prevTargetX !== null && b.prevTargetY !== null) {   
+moveX = target.x - b.prevTargetX;   
+moveY = target.y - b.prevTargetY;   
+}   
+b.prevTargetX = target.x;   
+b.prevTargetY = target.y;   
+const dist = Math.max(1, closestDist);   
+const chaseWeight = dist < b.mimicRadius ? 0.06 : 0.025;   
+b.vx += (moveX * 0.65 + (dx / dist) * b.maxSpeed * 1.15 - b.vx) * chaseWeight;   
+b.vy += (moveY * 0.65 + (dy / dist) * b.maxSpeed * 1.15 - b.vy) * chaseWeight;   
+const spd = Math.sqrt(b.vx * b.vx + b.vy * b.vy);   
+const maxMimicSpd = b.maxSpeed * (dist < b.mimicRadius ? 1.35 : 1.0);   
+if (spd > maxMimicSpd) {   
+b.vx = (b.vx / spd) * maxMimicSpd;   
+b.vy = (b.vy / spd) * maxMimicSpd;   
+}   
+b.mimicMood = dist < b.mimicRadius ? Math.min(1, b.mimicMood + 0.08) : Math.max(0, b.mimicMood - 0.04);   
+} else {   
+b.prevTargetX = null;   
+b.prevTargetY = null;   
+b.mimicMood = Math.max(0, b.mimicMood - 0.04);   
+}   
+}   
+  
+if (b.type === 'blackhole') {   
+for (const pl of players) {   
+if (pl.active && !pl.inSafeZone) {   
+const dx = b.x - pl.x;   
+const dy = b.y - pl.y;   
+const dist = Math.sqrt(dx * dx + dy * dy);   
+if (dist > 4 && dist < b.pullRadius) {   
+const pull = (1 - dist / b.pullRadius) * 1.4;   
+pl.x += (dx / dist) * pull;   
+pl.y += (dy / dist) * pull;   
+}   
+}   
+}   
+}   
+  
+if (b.type === 'ice' && b.freezeRadius > 0) {   
+for (const pl of players) {   
+if (pl.active && !pl.inSafeZone) {   
+const dx = pl.x - b.x;   
+const dy = pl.y - b.y;   
+const dist = Math.sqrt(dx * dx + dy * dy);   
+if (dist < b.freezeRadius) {   
+pl.slowTimer = Math.max(pl.slowTimer, 150);   
+damagePlayer(pl, 5);   
+}   
+}   
+}   
+}   
+  
+if (b.type === 'speed' && b.boostRadius > 0) {   
+for (const other of balls) {   
+if (other === b || other.type === 'speed') continue;   
+const dx = other.x - b.x;   
+const dy = other.y - b.y;   
+const dist = Math.sqrt(dx * dx + dy * dy);   
+if (dist < b.boostRadius) {   
+const curSpd = Math.sqrt(other.vx * other.vx + other.vy * other.vy);   
+const targetMax = other.maxSpeed * 2.2;   
+if (curSpd > 0 && curSpd < targetMax) {   
+const factor = Math.min(1.04, targetMax / curSpd);   
+other.vx *= factor;   
+other.vy *= factor;   
+}   
+other.boostTimer = 60;   
+}   
+}   
+}   
+  
+if (b.type === 'fire' && b.burnRadius > 0) {   
+for (const pl of players) {   
+if (pl.active && !pl.inSafeZone) {   
+const dx = pl.x - b.x;   
+const dy = pl.y - b.y;   
+const dist = Math.sqrt(dx * dx + dy * dy);   
+if (dist < b.burnRadius) {   
+pl.burnTimer = Math.max(pl.burnTimer, 30);   
+if (Math.random() < 0.65) {   
+particles.push({   
+x: pl.x + (Math.random() - 0.5) * 20,   
+y: pl.y + (Math.random() - 0.5) * 14,   
+vx: (Math.random() - 0.5) * 1.2,   
+vy: -1.4 - Math.random() * 1.8,   
+size: 3 + Math.random() * 3.5,   
+color: Math.random() < 0.5 ? '#ff5722' : '#ffc312',   
+alpha: 0.95   
+});   
+}   
+damagePlayer(pl, 18);   
+}   
+}   
+}   
+}   
+  
+for (const pl of players) {   
+if (pl.active && !pl.inSafeZone) {   
+const dx = pl.x - b.x;   
+const dy = pl.y - b.y;   
+const dist = Math.sqrt(dx * dx + dy * dy);   
+if (dist < pl.radius + b.radius) {   
+if (b.type === 'fire') {   
+triggerSplash(b.x, b.y, '#ff5722', 64);   
+playSound('hit');   
+hits++;   
+resetPlayerToStart(pl);   
+} else if (b.type === 'ice') {   
+pl.slowTimer = 150;   
+triggerSplash(b.x, b.y, '#00d2ff', 36);   
+playSound('ice');   
+b.vx *= -1;   
+b.vy *= -1;   
+b.x += b.vx * 3;   
+b.y += b.vy * 3;   
+} else if (b.type === 'sticky') {   
+pl.stickyTimer = 90;   
+triggerSplash(b.x, b.y, '#a8ff3e', 30);   
+playSound('sticky');   
+b.vx *= -1;   
+b.vy *= -1;   
+b.x += b.vx * 3;   
+b.y += b.vy * 3;   
+} else {   
+playSound('hit');   
+hits++;   
+resetPlayerToStart(pl);   
+}   
+}   
+}   
+}   
+}   
+  
+for (let i = slimeTrail.length - 1; i >= 0; i--) {   
+slimeTrail[i].alpha -= 0.003;   
+if (slimeTrail[i].alpha <= 0) {   
+slimeTrail.splice(i, 1);   
+}   
+}   
+  
+for (const pl of players) {   
+if (!pl.active || pl.inSafeZone) continue;   
+for (let i = 0; i < slimeTrail.length; i++) {   
+const s = slimeTrail[i];   
+const dx = pl.x - s.x;   
+const dy = pl.y - s.y;   
+const rr = pl.radius + s.radius;   
+if (dx * dx + dy * dy < rr * rr) {   
+pl.stickyTimer = Math.max(pl.stickyTimer, 35);   
+damagePlayer(pl, 5);   
+break;   
+}   
+}   
+}   
+  
+for (let i = bullets.length - 1; i >= 0; i--) {   
+const bl = bullets[i];   
+bl.x += bl.vx;   
+bl.y += bl.vy;   
+let removeBullet = false;   
+  
+if (bl.x < 0 || bl.x > canvas.width || bl.y < 0 || bl.y > canvas.height) {   
+removeBullet = true;   
+}   
+if (!removeBullet) {   
+for (const obs of obstacles) {   
+if (circleRectCollide(bl.x, bl.y, bl.radius, obs.x, obs.y, obs.w, obs.h)) {   
+triggerSplash(bl.x, bl.y, '#1e90ff', 18);   
+removeBullet = true;   
+break;   
+}   
+}   
+}   
+if (!removeBullet) {   
+for (let j = balls.length - 1; j >= 0; j--) {   
+const b = balls[j];   
+const dx = bl.x - b.x;   
+const dy = bl.y - b.y;   
+const rr = bl.radius + b.radius;   
+if (dx * dx + dy * dy <= rr * rr) {   
+triggerSplash(b.x, b.y, b.color, 34);   
+playSound('hit');   
+balls.splice(j, 1);   
+removeBullet = true;   
+break;   
+}   
+}   
+}   
+if (removeBullet) {   
+bullets.splice(i, 1);   
+}   
+}   
+  
+for (let i = enemyBullets.length - 1; i >= 0; i--) {   
+const eb = enemyBullets[i];   
+eb.x += eb.vx;   
+eb.y += eb.vy;   
+let removeEb = false;   
+if (eb.x < 0 || eb.x > canvas.width || eb.y < 0 || eb.y > canvas.height) {   
+removeEb = true;   
+}   
+if (!removeEb) {   
+for (const obs of obstacles) {   
+if (circleRectCollide(eb.x, eb.y, eb.radius, obs.x, obs.y, obs.w, obs.h)) {   
+triggerSplash(eb.x, eb.y, '#a855f7', 14);   
+removeEb = true;   
+break;   
+}   
+}   
+}   
+if (!removeEb) {   
+for (const pl of players) {   
+if (pl.active && !pl.inSafeZone) {   
+const dx = pl.x - eb.x;   
+const dy = pl.y - eb.y;   
+const rr = pl.radius + eb.radius;   
+if (dx * dx + dy * dy <= rr * rr) {   
+triggerSplash(eb.x, eb.y, '#a855f7', 24);   
+damagePlayer(pl, 25);   
+removeEb = true;   
+break;   
+}   
+}   
+}   
+}   
+if (removeEb) {   
+enemyBullets.splice(i, 1);   
+}   
+}   
+  
+for (let i = splashEffects.length - 1; i >= 0; i--) {   
+const s = splashEffects[i];   
+s.radius += (s.maxRadius - s.radius) * 0.16;   
+s.alpha -= 0.04;   
+if (s.color === '#ff5722' && s.alpha > 0.35) {   
+for (const pl of players) {   
+if (pl.active && !pl.inSafeZone) {   
+const dx = pl.x - s.x;   
+const dy = pl.y - s.y;   
+if (Math.sqrt(dx * dx + dy * dy) < s.radius + pl.radius * 0.5) {   
+hits++;   
+resetPlayerToStart(pl);   
+}   
+}   
+}   
+}   
+if (s.alpha <= 0) splashEffects.splice(i, 1);   
+}   
+  
+for (let i = particles.length - 1; i >= 0; i--) {   
+const p = particles[i];   
+p.x += p.vx;   
+p.y += p.vy;   
+p.alpha -= 0.03;   
+if (p.alpha <= 0) particles.splice(i, 1);   
+}   
+}   
+  
+function draw() {   
+ctx.fillStyle = '#0f151b';   
+ctx.fillRect(0, 0, canvas.width, canvas.height);   
+  
+ctx.fillStyle = 'rgba(46, 213, 115, 0.18)';   
+ctx.fillRect(0, 0, SAFE_START_W, canvas.height);   
+ctx.fillStyle = 'rgba(30, 144, 255, 0.22)';   
+ctx.fillRect(canvas.width - SAFE_FINISH_W, 0, SAFE_FINISH_W, canvas.height);   
+  
+ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';   
+ctx.font = 'bold 12px sans-serif';   
+ctx.textAlign = 'center';   
+ctx.fillText('START', SAFE_START_W / 2, 22);   
+ctx.fillText('FINISH', canvas.width - SAFE_FINISH_W / 2, 22);   
+  
+if (checkpoint) {   
+ctx.save();   
+ctx.fillStyle = checkpoint.reached ? 'rgba(241, 196, 15, 0.25)' : 'rgba(241, 196, 15, 0.12)';   
+ctx.fillRect(checkpoint.x, checkpoint.y, checkpoint.w, checkpoint.h);   
+ctx.strokeStyle = checkpoint.reached ? '#f1c40f' : 'rgba(241, 196, 15, 0.55)';   
+ctx.lineWidth = checkpoint.reached ? 3 : 2;   
+ctx.setLineDash(checkpoint.reached ? [] : [6, 4]);   
+ctx.strokeRect(checkpoint.x, checkpoint.y, checkpoint.w, checkpoint.h);   
+ctx.setLineDash([]);   
+ctx.fillStyle = checkpoint.reached ? '#f1c40f' : 'rgba(255, 255, 255, 0.55)';   
+ctx.font = 'bold 10px sans-serif';   
+ctx.textAlign = 'center';   
+ctx.fillText(checkpoint.reached ? 'SAVED Ã Â¢Ã Ã ' : 'CHECKPOINT', checkpoint.x + checkpoint.w / 2, checkpoint.y + 16);   
+ctx.restore();   
+}   
+  
+if ((level === 6 || level === 7) && spikeWallY > 0) {   
+const startX = SAFE_START_W;   
+const playW = canvas.width - SAFE_START_W - SAFE_FINISH_W;   
+ctx.save();   
+ctx.fillStyle = '#1e272e';   
+ctx.fillRect(startX, 0, playW, spikeWallY);   
+ctx.fillRect(startX, canvas.height - spikeWallY, playW, spikeWallY);   
+ctx.fillStyle = '#ff4757';   
+const spikeW = 20;   
+for (let sx = startX; sx < startX + playW; sx += spikeW) {   
+ctx.beginPath();   
+ctx.moveTo(sx, spikeWallY);   
+ctx.lineTo(sx + spikeW / 2, spikeWallY + 14);   
+ctx.lineTo(sx + spikeW, spikeWallY);   
+ctx.closePath();   
+ctx.fill();   
+  
+ctx.beginPath();   
+ctx.moveTo(sx, canvas.height - spikeWallY);   
+ctx.lineTo(sx + spikeW / 2, canvas.height - spikeWallY - 14);   
+ctx.lineTo(sx + spikeW, canvas.height - spikeWallY);   
+ctx.closePath();   
+ctx.fill();   
+}   
+ctx.restore();   
+}   
+  
+ctx.fillStyle = '#2f3542';   
+ctx.strokeStyle = '#57606f';   
+ctx.lineWidth = 2;   
+for (const obs of obstacles) {   
+ctx.fillRect(obs.x, obs.y, obs.w, obs.h);   
+ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);   
+}   
+  
+for (const s of slimeTrail) {   
+ctx.save();   
+ctx.globalAlpha = Math.max(0, s.alpha);   
+ctx.beginPath();   
+ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);   
+ctx.fillStyle = 'rgba(168, 255, 62, 0.28)';   
+ctx.fill();   
+ctx.strokeStyle = 'rgba(168, 255, 62, 0.5)';   
+ctx.lineWidth = 1;   
+ctx.stroke();   
+ctx.restore();   
+}   
+  
+for (const s of splashEffects) {   
+ctx.save();   
+ctx.globalAlpha = s.alpha;   
+ctx.beginPath();   
+ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);   
+ctx.strokeStyle = s.color;   
+ctx.lineWidth = 4;   
+ctx.stroke();   
+ctx.fillStyle = s.color;   
+ctx.globalAlpha = s.alpha * 0.2;   
+ctx.fill();   
+ctx.restore();   
+}   
+  
+for (const p of particles) {   
+ctx.save();   
+ctx.globalAlpha = p.alpha;   
+ctx.fillStyle = p.color;   
+ctx.beginPath();   
+ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);   
+ctx.fill();   
+ctx.restore();   
+}   
+  
+for (const bl of bullets) {   
+ctx.save();   
+ctx.beginPath();   
+ctx.arc(bl.x, bl.y, bl.radius, 0, Math.PI * 2);   
+ctx.fillStyle = '#1e90ff';   
+ctx.shadowColor = '#1e90ff';   
+ctx.shadowBlur = 10;   
+ctx.fill();   
+ctx.lineWidth = 1.5;   
+ctx.strokeStyle = '#ffffff';   
+ctx.stroke();   
+ctx.restore();   
+}   
+  
+for (const b of balls) {   
+if (b.type === 'tracking') {   
+ctx.save();   
+ctx.beginPath();   
+ctx.arc(b.x, b.y, b.trackRadius, 0, Math.PI * 2);   
+ctx.fillStyle = 'rgba(255, 59, 141, 0.05)';   
+ctx.fill();   
+ctx.strokeStyle = 'rgba(255, 59, 141, 0.3)';   
+ctx.setLineDash([4, 6]);   
+ctx.lineWidth = 1.2;   
+ctx.stroke();   
+ctx.setLineDash([]);   
+ctx.restore();   
+}   
+if (b.type === 'blackhole') {   
+ctx.save();   
+ctx.beginPath();   
+ctx.arc(b.x, b.y, b.pullRadius, 0, Math.PI * 2);   
+ctx.fillStyle = 'rgba(125, 95, 255, 0.08)';   
+ctx.fill();   
+ctx.strokeStyle = 'rgba(125, 95, 255, 0.35)';   
+ctx.setLineDash([4, 6]);   
+ctx.lineWidth = 1.5;   
+ctx.stroke();   
+ctx.setLineDash([]);   
+ctx.restore();   
+}   
+if (b.type === 'ice' && b.freezeRadius > 0) {   
+ctx.save();   
+ctx.beginPath();   
+ctx.arc(b.x, b.y, b.freezeRadius, 0, Math.PI * 2);   
+ctx.fillStyle = 'rgba(0, 210, 255, 0.06)';   
+ctx.fill();   
+ctx.strokeStyle = 'rgba(0, 210, 255, 0.4)';   
+ctx.setLineDash([5, 5]);   
+ctx.lineWidth = 1.5;   
+ctx.stroke();   
+ctx.setLineDash([]);   
+ctx.restore();   
+}   
+if (b.type === 'fire' && b.burnRadius > 0) {   
+ctx.save();   
+ctx.beginPath();   
+ctx.arc(b.x, b.y, b.burnRadius, 0, Math.PI * 2);   
+ctx.fillStyle = 'rgba(255, 87, 34, 0.07)';   
+ctx.fill();   
+ctx.strokeStyle = 'rgba(255, 87, 34, 0.45)';   
+ctx.setLineDash([5, 5]);   
+ctx.lineWidth = 1.5;   
+ctx.stroke();   
+ctx.setLineDash([]);   
+ctx.restore();   
+}   
+if (b.type === 'speed' && b.boostRadius > 0) {   
+const pulse = Math.sin(Date.now() * 0.008) * 6;   
+const auraRadius = b.boostRadius + pulse;   
+ctx.save();   
+const grad = ctx.createRadialGradient(b.x, b.y, b.radius * 0.5, b.x, b.y, auraRadius);   
+grad.addColorStop(0, 'rgba(255, 242, 0, 0.28)');   
+grad.addColorStop(0.35, 'rgba(255, 242, 0, 0.11)');   
+grad.addColorStop(0.85, 'rgba(255, 242, 0, 0.05)');   
+grad.addColorStop(1, 'rgba(255, 242, 0, 0)');   
+ctx.beginPath();   
+ctx.arc(b.x, b.y, auraRadius, 0, Math.PI * 2);   
+ctx.fillStyle = grad;   
+ctx.fill();   
+ctx.beginPath();   
+ctx.arc(b.x, b.y, b.boostRadius, 0, Math.PI * 2);   
+ctx.strokeStyle = 'rgba(255, 242, 0, 0.5)';   
+ctx.shadowColor = '#fff200';   
+ctx.shadowBlur = 12;   
+ctx.setLineDash([6, 6]);   
+ctx.lineWidth = 1.8;   
+ctx.stroke();   
+ctx.setLineDash([]);   
+ctx.restore();   
+}   
+if (b.boostTimer > 0 && b.type !== 'speed') {   
+const spd = Math.sqrt(b.vx * b.vx + b.vy * b.vy);   
+if (spd > 0.1) {   
+const nx = -b.vx / spd;   
+const ny = -b.vy / spd;   
+const px = -ny;   
+const py = nx;   
+ctx.save();   
+ctx.strokeStyle = 'rgba(255, 242, 0, 0.8)';   
+ctx.shadowColor = '#fff200';   
+ctx.shadowBlur = 8;   
+ctx.lineCap = 'round';   
+for (let i = -1; i <= 1; i++) {   
+const offset = i * (b.radius * 0.55);   
+const len = 14 + (i === 0 ? 10 : 4) + Math.sin(Date.now() * 0.02 + i * 2) * 4;   
+ctx.lineWidth = i === 0 ? 2.5 : 1.6;   
+ctx.beginPath();   
+ctx.moveTo(b.x + px * offset + nx * (b.radius * 0.4), b.y + py * offset + ny * (b.radius * 0.4));   
+ctx.lineTo(b.x + px * offset + nx * (b.radius * 0.4 + len), b.y + py * offset + ny * (b.radius * 0.4 + len));   
+ctx.stroke();   
+}   
+ctx.restore();   
+}   
+}   
+ctx.beginPath();   
+ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);   
+ctx.fillStyle = b.type === 'blackhole' ? '#090910' : b.color;   
+ctx.shadowColor = b.boostTimer > 0 ? '#fff200' : b.color;   
+ctx.shadowBlur = b.type === 'speed' ? 22 : (b.boostTimer > 0 ? 18 : (b.type === 'normal' ? 4 : (b.type === 'blackhole' ? 18 : 12)));   
+ctx.fill();   
+if (b.type === 'blackhole') {   
+ctx.lineWidth = 2.5;   
+ctx.strokeStyle = b.color;   
+ctx.stroke();   
+}   
+ctx.shadowBlur = 0;   
+}   
+  
+for (const pl of players) {   
+if (!pl.active) continue;   
+  
+for (let i = 0; i < pl.trail.length; i++) {   
+const t = pl.trail[i];   
+const frac = (i + 1) / pl.trail.length;   
+ctx.save();   
+ctx.globalAlpha = frac * 0.35;   
+ctx.fillStyle = t.color;   
+ctx.beginPath();   
+ctx.arc(t.x, t.y, 4 + frac * 6, 0, Math.PI * 2);   
+ctx.fill();   
+ctx.restore();   
+}   
+  
+ctx.save();   
+if (pl.invulnTimer > 0 && Math.floor(pl.invulnTimer / 4) % 2 === 0) {   
+ctx.globalAlpha = 0.4;   
+}   
+if (pl.burnTimer > 0) {   
+const flicker = Math.sin(Date.now() * 0.03) * 3;   
+ctx.save();   
+ctx.fillStyle = 'rgba(255, 87, 34, 0.45)';   
+ctx.shadowColor = '#ff5722';   
+ctx.shadowBlur = 18;   
+ctx.beginPath();   
+ctx.arc(pl.x, pl.y, pl.radius + 9 + flicker, 0, Math.PI * 2);   
+ctx.fill();   
+ctx.fillStyle = 'rgba(255, 195, 18, 0.65)';   
+ctx.beginPath();   
+ctx.arc(pl.x, pl.y - 3, pl.radius + 4 + flicker * 0.6, 0, Math.PI * 2);   
+ctx.fill();   
+ctx.restore();   
+}   
+ctx.translate(pl.x, pl.y);   
+ctx.rotate(pl.facingAngle);   
+let pColor = pl.color;   
+if (pl.stickyTimer > 0) pColor = '#a8ff3e';   
+else if (pl.burnTimer > 0) pColor = '#ff5722';   
+else if (pl.slowTimer > 0) pColor = '#00d2ff';   
+  
+const swing = pl.isMoving ? Math.sin(pl.walkPhase) : 0;   
+const armSwing = swing * 7;   
+const legSwing = -swing * 6;   
+  
+ctx.shadowColor = pColor;   
+ctx.shadowBlur = 8;   
+ctx.lineCap = 'round';   
+ctx.strokeStyle = pColor;   
+ctx.lineWidth = 3.5;   
+  
+ctx.beginPath();   
+ctx.moveTo(-2, -4);   
+ctx.lineTo(-9 + legSwing, -6);   
+ctx.moveTo(-2, 4);   
+ctx.lineTo(-9 - legSwing, 6);   
+ctx.stroke();   
+  
+ctx.beginPath();   
+ctx.moveTo(1, -7);   
+ctx.lineTo(6 + armSwing, -11);   
+ctx.moveTo(1, 7);   
+ctx.lineTo(6 - armSwing, 11);   
+ctx.stroke();   
+  
+ctx.lineWidth = 4;   
+ctx.beginPath();   
+ctx.moveTo(0, -8);   
+ctx.lineTo(0, 8);   
+ctx.stroke();   
+  
+ctx.beginPath();   
+ctx.arc(2, 0, 5.5, 0, Math.PI * 2);   
+ctx.fillStyle = '#ffffff';   
+ctx.fill();   
+ctx.lineWidth = 2;   
+ctx.strokeStyle = pColor;   
+ctx.stroke();   
+  
+ctx.shadowBlur = 0;   
+ctx.restore();   
+  
+const hpRatio = Math.max(0, pl.hp / pl.maxHp);   
+const hpColor = hpRatio > 0.5 ? '#2ed573' : (hpRatio > 0.25 ? '#f1c40f' : '#ff4757');   
+const barW = 30;   
+const barH = 4;   
+ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';   
+ctx.fillRect(pl.x - barW / 2, pl.y - 26, barW, barH);   
+ctx.fillStyle = hpColor;   
+ctx.fillRect(pl.x - barW / 2, pl.y - 26, barW * hpRatio, barH);   
+  
+ctx.fillStyle = pl.color;   
+ctx.font = 'bold 10px sans-serif';   
+ctx.textAlign = 'center';   
+ctx.fillText(pl.finished ? pl.label + ' Ã Â¢Ã Ã ' : pl.label, pl.x, pl.y - 30);   
+}   
+  
+const levelMeta = getLevelMeta(level);   
+const themeLabel = levelMeta.icon + ' ' + levelMeta.name.toUpperCase();   
+  
+ctx.fillStyle = '#fff';   
+ctx.font = 'bold 14px sans-serif';   
+ctx.textAlign = 'left';   
+ctx.fillText('Level: ' + level + (themeLabel ? ' (' + themeLabel + ')' : '') + ' Deaths: ' + hits, SAFE_START_W + 14, 24);   
+  
+const p1Ammo = players[0];   
+ctx.textAlign = 'left';   
+ctx.font = 'bold 14px sans-serif';   
+if (p1Ammo.reloadTimer > 0) {   
+ctx.fillStyle = '#f1c40f';   
+ctx.fillText('RELOADING...', SAFE_START_W + 14, 46);   
+const prog = 1 - p1Ammo.reloadTimer / p1Ammo.reloadDuration;   
+ctx.fillStyle = 'rgba(255,255,255,0.2)';   
+ctx.fillRect(SAFE_START_W + 120, 35, 70, 10);   
+ctx.fillStyle = '#f1c40f';   
+ctx.fillRect(SAFE_START_W + 120, 35, 70 * prog, 10);   
+} else {   
+ctx.fillStyle = p1Ammo.ammo === 0 ? '#ff4757' : '#1e90ff';   
+ctx.fillText('Ammo: ' + p1Ammo.ammo + '/' + p1Ammo.maxAmmo, SAFE_START_W + 14, 46);   
+}   
+  
+let statusX = SAFE_START_W + 300;   
+for (const pl of players) {   
+if (pl.active) {   
+if (pl.stickyTimer > 0) {   
+ctx.fillStyle = '#a8ff3e';   
+ctx.fillText(pl.label + ': STUCK!', statusX, 24);   
+statusX += 96;   
+} else if (pl.burnTimer > 0) {   
+ctx.fillStyle = '#ff5722';   
+ctx.fillText(pl.label + ': BURNING!', statusX, 24);   
+statusX += 116;   
+} else if (pl.slowTimer > 0) {   
+ctx.fillStyle = '#00d2ff';   
+ctx.fillText(pl.label + ': SLOWED!', statusX, 24);   
+statusX += 106;   
+}   
+}   
+}   
+  
+if (levelTransitionTimer > 0) {   
+ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';   
+ctx.fillRect(0, 0, canvas.width, canvas.height);   
+ctx.fillStyle = '#2ed573';   
+ctx.font = 'bold 28px sans-serif';   
+ctx.textAlign = 'center';   
+ctx.fillText('LEVEL ' + level + ' CLEARED!', canvas.width / 2, canvas.height / 2);   
+}   
+  
+if (!gameRunning) {   
+ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';   
+ctx.fillRect(0, 0, canvas.width, canvas.height);   
+ctx.fillStyle = '#ff4757';   
+ctx.font = 'bold 32px sans-serif';   
+ctx.textAlign = 'center';   
+ctx.fillText("DON'T GET HIT!", canvas.width / 2, canvas.height / 2 - 20);   
+ctx.fillStyle = '#fff';   
+ctx.font = '18px sans-serif';   
+ctx.fillText('Press SPACE to Start', canvas.width / 2, canvas.height / 2 + 24);   
+}   
+  
+// Render E key repel shockwaves  
+ if (shockwaves.length > 0) {  
+ for (let i = 0; i < shockwaves.length; i++) {  
+ const sw = shockwaves[i];  
+ ctx.save();  
+ ctx.globalAlpha = Math.max(0, sw.alpha);  
+ ctx.strokeStyle = '#00f5ff';  
+ ctx.lineWidth = 4;  
+ ctx.shadowColor = '#00f5ff';  
+ ctx.shadowBlur = 16;  
+ ctx.beginPath();  
+ ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);  
+ ctx.stroke();  
+ ctx.restore();  
+ }  
+ }  
+ // HUD badge for E key repel shockwave  
+ ctx.save();  
+ ctx.font = 'bold 13px "Segoe UI", sans-serif';  
+ ctx.textAlign = 'left';  
+ ctx.textBaseline = 'top';  
+ const ready = repelCooldown === 0;  
+ ctx.fillStyle = ready ? 'rgba(0, 245, 255, 0.16)' : 'rgba(30, 39, 46, 0.72)';  
+ ctx.strokeStyle = ready ? '#00f5ff' : '#57606f';  
+ ctx.lineWidth = 1.5;  
+ ctx.fillRect(14, 14, 178, 28);  
+ ctx.strokeRect(14, 14, 178, 28);  
+ ctx.fillStyle = ready ? '#00f5ff' : '#ced6e0';  
+ const label = ready ? 'E: Shockwave READY' : 'E: Shockwave ' + (repelCooldown / 60).toFixed(1) + 's';  
+ ctx.fillText(label, 24, 21);  
+ ctx.restore();  
+  
+}   
+  
+function loop() {   
+update();   
+draw();   
+if (gameRunning) {   
+animationFrameId = requestAnimationFrame(loop);   
+}   
+}   
+  
+  
+function spawnBounceParticles(x, y, color, count = 6) {   
+for (let i = 0; i < count; i++) {   
+const a = Math.random() * Math.PI * 2;   
+const spd = 0.8 + Math.random() * 2.2;   
+particles.push({   
+x,   
+y,   
+vx: Math.cos(a) * spd,   
+vy: Math.sin(a) * spd,   
+size: 1.5 + Math.random() * 2.2,   
+color,   
+alpha: 0.9   
+});   
+}   
+}   
+  
+const levelSelectBtn = document.getElementById('level-select-btn');   
+const levelSelectModal = document.getElementById('level-select-modal');   
+const lsCloseBtn = document.getElementById('ls-close-btn');   
+const levelGrid = document.getElementById('level-grid');   
+  
+const LEVEL_META = {   
+1: { name: 'Warm-Up Arena', icon: 'Ã° Â¢', preview: 'Open field, mixed balls' },   
+2: { name: 'Twin Pillars', icon: 'Ã° Â§Â±', preview: '2 walls + checkpoint' },   
+3: { name: 'Center Split', icon: 'Ã° Â§', preview: 'Black holes enter' },   
+4: { name: 'First Maze', icon: 'Ã° Â§Â©', preview: 'Maze layout + checkpoint' },   
+5: { name: 'All Fireballs', icon: 'Ã° Â¥', preview: 'Fireballs + fast Speed Ball' },   
+6: { name: 'Frost Spike Maze', icon: 'â ï¸ ', preview: 'All Ice + closing spikes' },   
+7: { name: 'Slime Crusher', icon: 'Ã° Â§Âª', preview: 'All Sticky + closing spikes' },   
+8: { name: 'Black Hole Abyss', icon: 'Ã° Â³ï¸ ', preview: 'All Black Holes + checkpoint' },   
+9: { name: 'Triple Gate Maze', icon: 'Ã° ', preview: 'Maze A + 2x MG balls' },   
+10: { name: 'Crossbar Gauntlet', icon: 'â ï¸ ', preview: 'Maze B + checkpoint' },   
+11: { name: 'Zig-Zag Run', icon: 'â ¡', preview: 'Maze C + faster speed' },   
+12: { name: 'Turret Corridor', icon: 'Ã° Â¯', preview: 'Maze A + 3x MG balls' },   
+13: { name: 'Neon Labyrinth', icon: 'Ã° ', preview: 'Maze B + dense pack' },   
+14: { name: 'Shadow Slalom', icon: 'Ã° ', preview: 'Maze C + checkpoint' },   
+15: { name: 'Gravity Shift', icon: 'Ã° Âª ', preview: 'Maze A + heavy pull' },   
+16: { name: 'Overdrive Alley', icon: 'Ã° ', preview: 'Maze B + checkpoint' },   
+17: { name: 'Venom Vault', icon: 'â £ï¸ ', preview: 'Maze C + slime chaos' },   
+18: { name: 'Crimson Chokepoint', icon: 'Ã° Â©Â¸', preview: 'Maze A + checkpoint' },   
+19: { name: 'Hyper Grid', icon: 'Ã° Â·', preview: 'Maze B + high speed' },   
+20: { name: 'Checkpoint Citadel', icon: 'Ã° Â°', preview: 'Maze C + checkpoint' },   
+21: { name: 'Chaos Engine', icon: 'Ã° Â¥', preview: 'Maze A + max balls' },   
+22: { name: 'Mirage Maze', icon: 'Ã° Âª ', preview: 'Maze B + checkpoint' },   
+23: { name: 'Bullet Storm', icon: 'Ã° Â«', preview: 'Maze C + 3x MG barrage' },   
+24: { name: 'Event Horizon', icon: 'Ã° ', preview: 'Maze A + checkpoint' },   
+25: { name: 'Omega Finale', icon: 'Ã° ', preview: 'Maze B + ultimate test' }   
+};   
+  
+function getLevelMeta(lvl) {   
+return LEVEL_META[lvl] || { name: 'Endless Maze ' + lvl, icon: 'â ¾ï¸ ', preview: 'Maze ' + ['A', 'B', 'C'][lvl % 3] };   
+}   
+  
+function buildLevelGrid() {   
+if (!levelGrid) return;   
+levelGrid.innerHTML = '';   
+for (let lvl = 1; lvl <= 25; lvl++) {   
+const meta = getLevelMeta(lvl);   
+const totalBalls = Math.min(22, 6 + Math.floor(lvl * 1.5));   
+const mgCount = Math.min(3, 1 + Math.floor(lvl / 4));   
+const hasCheckpoint = (lvl % 2 === 0);   
+const hasSpikes = (lvl === 6 || lvl === 7);   
+const isMaze = (lvl === 4 || lvl >= 9);   
+  
+const card = document.createElement('button');   
+card.type = 'button';   
+card.className = 'level-card' + (lvl === level ? ' active' : '');   
+card.innerHTML =   
+'<div class="lc-top"><span>LVL ' + lvl + '</span><span>' + totalBalls + 'â MGÃ ' + mgCount + '</span></div>' +   
+'<div class="lc-icon">' + meta.icon + '</div>' +   
+'<div class="lc-name">' + meta.name + '</div>' +   
+'<div class="lc-preview">' + meta.preview + '</div>' +   
+'<div class="lc-badges">' +   
+(hasCheckpoint ? '<span class="lc-badge cp">CP</span>' : '') +   
+(hasSpikes ? '<span class="lc-badge spike">SPIKES</span>' : '') +   
+(isMaze ? '<span class="lc-badge maze">MAZE ' + ['A','B','C'][lvl % 3] + '</span>' : '') +   
+'</div>';   
+card.addEventListener('click', () => selectLevel(lvl));   
+levelGrid.appendChild(card);   
+}   
+}   
+  
+function openLevelSelect() {   
+if (!levelSelectModal) return;   
+buildLevelGrid();   
+levelSelectModal.classList.add('open');   
+levelSelectModal.setAttribute('aria-hidden', 'false');   
+}   
+  
+function closeLevelSelect() {   
+if (!levelSelectModal) return;   
+levelSelectModal.classList.remove('open');   
+levelSelectModal.setAttribute('aria-hidden', 'true');   
+if (levelSelectBtn) levelSelectBtn.blur();   
+}   
+  
+function selectLevel(lvl) {   
+for (const k of Object.keys(keys)) keys[k] = false;   
+levelTransitionTimer = 0;   
+closeLevelSelect();   
+initAudio();   
+setupLevel(lvl);   
+if (!gameRunning) {   
+gameRunning = true;   
+updateAudioButton();   
+if (soundEnabled) startBgm();   
+loop();   
+}   
+playSound('checkpoint');   
+}   
+  
+if (levelSelectBtn) {   
+levelSelectBtn.addEventListener('click', () => {   
+if (levelSelectModal && levelSelectModal.classList.contains('open')) {   
+closeLevelSelect();   
+} else {   
+openLevelSelect();   
+}   
+});   
+}   
+if (lsCloseBtn) {   
+lsCloseBtn.addEventListener('click', closeLevelSelect);   
+}   
+window.addEventListener('keydown', (e) => {   
+if (e.key === 'Escape' && levelSelectModal && levelSelectModal.classList.contains('open')) {   
+closeLevelSelect();   
+}   
+});   
+draw();   
+</script>   
+</body>   
+</html>
